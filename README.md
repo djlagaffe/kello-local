@@ -1,121 +1,127 @@
-# Kello Web
+# Kello Web: give your Kello alarm clock a new life
 
-Control your Kello from a phone on your home Wi-Fi. Set up to eight alarms,
-choose a radio stream or Bees, mute alarms for holidays, play radio, adjust
-brightness and volume, or snooze a ringing alarm. Switch between English
-and German at the top of the page. Leave every weekday clear to ring once.
+Did your Kello's radio stations stop working? Kello Web is a small app that runs on your own
+network and controls the clock from your phone, tablet or computer. No cloud, no account, no
+subscription, no flashing.
 
-This project is unofficial, not affiliated with Kello.
-Tested on one clock, firmware 20180613: adding, editing and deleting alarms, radio wake-up,
-snooze and the time zone update work. Holiday mute and the settings are untested on real hardware.
+<p>
+  <img src="docs/phone.png" alt="Kello Web on a phone: next alarm, alarm list and radio" width="260">
+  <img src="docs/computer.png" alt="Kello Web on a computer screen" width="560">
+</p>
 
-**Trusted home LAN only.** The clock has no password: any device on your network can
-control it directly on TCP 4444. APP_PASSWORD protects only this web app. Use a long one;
-no minimum length is enforced. It is required by default for web sign-in and
-preemptive HTTP Basic API authentication (APP_USER defaults to `kello`). Without it,
-anyone with access can change alarms. Plain HTTP on your LAN exposes
-credentials and session cookies to eavesdroppers. Don't reuse an important password. Never expose either
-device to the internet, forward their ports, or put the clock on untrusted
-Wi-Fi. Use a private network.
+## What you get
 
-The compose file publishes the port on every network interface of the Docker host, and
-Docker-published ports usually bypass host firewalls such as ufw. To limit this, bind to
-the host's LAN address in compose.yaml, for example `"192.168.1.10:8080:8080"`.
-Slow requests from two LAN IPs can exhaust all 16 request slots and block
-other clients despite the per-IP limit.
+- **Wake up to internet radio again.** 32 stations from Switzerland, the UK and Recife (Brazil)
+  are built in. Search for more, or add your own stream.
+- **Up to eight alarms.** Pick the weekdays, the station and the volume, and switch each one on
+  or off with one tap. Leave all days unselected to ring once.
+- **Holiday mode.** Mute all alarms while you're away.
+- **Radio now.** Play and stop a station whenever you like.
+- **Snooze and stop** a ringing alarm from your phone.
+- **Summer and winter time** are sent to the clock automatically.
+- **The clock's extras** in one place: gradual wake-up, sleep programs, bedtime alert, snooze
+  limit, wake statistics and display settings.
+- **Works everywhere.** Fits phone, tablet and computer screens, in English or German.
+- **Smart home ready.** Includes examples for Home Assistant and ioBroker, plus a simple HTTP API.
+- **Light.** One small Docker container, plain Python, no extra libraries.
 
-Sign in with `kello` (or APP_USER) and APP_PASSWORD. Use **Sign out** on shared
-devices. Sessions last 180 days across restarts. DATA_DIR/sessions.json holds
-up to 64 password-bound token hashes and expiry times. Changing APP_PASSWORD or APP_USER
-invalidates existing cookies. If storage fails, new sessions last only until restart. Five failed attempts from one IP block new
-sign-ins and Basic requests from that IP until the 30-second window ends.
-Existing sessions still work. Clients behind a proxy may share an IP.
+This is an unofficial community project, not affiliated with Kello. It has been tested on one
+clock (firmware 20180613): adding, editing and deleting alarms, radio wake-up, snooze and the
+time zone update work. Holiday mode, the clock's extras and the Home Assistant example have not
+been tried on real hardware yet.
 
-## Start with Docker Compose
+## Install
 
-1. Open your router's list of connected devices. Find Kello and note its IP
-   address. Reserve that address for the clock in the router's DHCP settings
-   so it stays fixed.
-2. Copy this folder to a machine on the same network that can run a Docker
-   container. Export variables in your shell or create a private `.env` file with one NAME=value per line. Set KELLO_HOST to the
-   clock's address, APP_PASSWORD to a unique password and TZ to your local
-   IANA time zone (default Europe/Zurich). Keep .env private.
-3. In this folder run `docker compose up -d --build`.
-4. On your phone open `http://SERVER-IP:8080/`. Use the Docker host's LAN
-   address here. If the clock is unreachable, check its reservation and
-   whether the Docker host can reach TCP port 4444.
+You need your Kello on Wi-Fi, and a computer on the same network that runs Docker and stays on.
 
-Use a direct plain HTTP audio stream. HTTPS is unverified and rejected.
-Names can use 40 UTF-8 bytes and URLs 200 bytes. Added stations live in
-the Docker data volume. Save up to 200 of your own stations.
-Only these can be deleted. Regions are Switzerland, UK, Recife (Brazil)
-and Other. Removing a station leaves existing alarms alone.
+**1. Find your clock's address.** Open your router's list of connected devices, note the Kello's
+IP address, and set the router to always give it that address (often called "DHCP reservation").
 
-## More
+**2. Get the app.**
 
-Open **More** to search for MP3 stations. Only submitting a search sends
-the search term and optional country code to radio-browser.info over HTTPS.
-Set STATION_LIBRARY=off to disable searches. HTTPS stream addresses are
-converted to HTTP. Check the address before pressing **Play** to test on
-Kello. The server never fetches streams. **Add station** saves under Other.
+```sh
+git clone https://github.com/djlagaffe/kello-local.git
+cd kello-local
+```
 
-These functions are **untested on real hardware**.
+**3. Add your settings.** Create a file named `.env` in that folder:
 
-- In an alarm's **More** section mark it important or choose gradual waking.
-  Select at least one weekday. Enter the current wake time in the usual time field, then the earlier
-  target time and number of days. Changing the target starts a new schedule.
-- Toggle 24-hour display, always-on screen, sound, double tap and remote-only
-  snooze. Disable auto-off or enter a new duration in seconds to enable it.
-- Start or stop a sleep program with breathing light or sound, set a weekly
-  snooze limit for selected days, set a bedtime alert with optional star,
-  and review seven days of wake statistics.
-- Automatic summer/winter time is on by default. Set `TZ` to your IANA
-  zone (default `Europe/Zurich`) or `AUTO_TIMEZONE=off` to disable updates.
-  The server sends the offset and any next change (`p11`) five seconds after
-  startup, every six hours and one minute after a change. The clock keeps
-  getting time from NTP. A missing reply counts as failure and triggers a
-  retry after five minutes, even if the clock applied the update.
-  A real clock (firmware
-  20180613) accepted the update; an actual summer/winter switch has not been
-  observed yet.
-- **Set clock time** manually writes both server time and zone settings,
-  even when automatic updates are off. Check the server time first.
+```
+KELLO_HOST=192.168.1.50
+APP_PASSWORD=choose-a-long-password
+```
 
-The screen refreshes every ten seconds. Missing optional readings are null.
-A timeout on a required operation returns HTTP 502.
-Check the next refresh before retrying a change because the clock may
-have received it. The health check tests the web server only.
+Use your clock's address and your own password. Your time zone is `Europe/Zurich` unless you add
+a line such as `TZ=Europe/London`.
+
+**4. Start it.**
+
+```sh
+docker compose up -d --build
+```
+
+**5. Open it.** Go to `http://SERVER-IP:8080/`, where `SERVER-IP` is the computer running Docker.
+Sign in as `kello` with your password. On a phone, add the page to your home screen.
+
+To update later: `git pull && docker compose up -d --build`.
+
+Kello Web is for your home network only. Please read [Security](#security).
+
+### If something doesn't work
+
+- **"Clock unreachable":** check the clock's address and that the Docker computer can reach it on
+  TCP port 4444.
+- **A station doesn't play:** the clock needs a direct plain HTTP audio stream. HTTPS addresses
+  are not supported. Press **Play** to test a station before you use it for an alarm.
+- **A change seems missing:** the page refreshes every ten seconds. Wait for that before trying
+  again, because the clock may already have received it.
+
+## Using it
+
+**Alarms.** Tap **Add alarm**, choose the time, weekdays and sound, and save. "Clock tone" uses
+the clock's built-in sound instead of a station.
+
+**Your own stations.** Open **More** to search for MP3 stations, or add a stream address
+yourself. You can save up to 200 (name up to 40 bytes, address up to 200 bytes); only these can
+be deleted. Removing a station leaves existing alarms unchanged.
+
+**Gradual wake-up.** In an alarm's **More** section, choose at least one weekday, enter your
+current wake time as the alarm time, then the earlier target time and the number of days.
+
+**More** also holds the 24-hour display, always-on screen, sound, double tap, remote-only snooze,
+auto-off, sleep programs, weekly snooze limit, bedtime alert and seven days of wake statistics.
+
+**Summer and winter time.** The app sends your time zone and the next change to the clock at
+start, every six hours and after each change. The clock still gets the time itself from the
+internet. It accepted the update in testing; an actual switch has not been observed yet. If the
+clock does not reply, the app reports a failure and retries after five minutes. Turn this off with
+`AUTO_TIMEZONE=off`. **Set clock time** sends the server's time and time zone by hand, so check
+the server's clock first.
 
 ## Home Assistant
 
-Merge `integrations/homeassistant.yaml` into configuration.yaml, replacing
-SERVER-IP throughout. Define kello_user and kello_password in secrets.yaml.
-For an unprotected server remove the authentication, username and password
-lines. Copy the alarm switch for each occupied slot using its status ID.
-Check configuration and restart. The sensors show state, next alarm and
-ringing. Call script.kello_play with a plain HTTP stream in `url`.
-Use script.kello_stop, script.kello_snooze or script.kello_stop_radio without
-arguments. These scripts refresh sensor.kello_state and raise HTTP errors.
+Merge `integrations/homeassistant.yaml` into `configuration.yaml`, replacing `SERVER-IP`
+throughout. Define `kello_user` and `kello_password` in `secrets.yaml`. For a server without a
+password, remove the authentication, username and password lines. Copy the alarm switch for each
+used slot, using its ID from the status. Check the configuration and restart.
+
+The sensors show state, next alarm and ringing. Call `script.kello_play` with a plain HTTP stream
+in `url`. Use `script.kello_stop`, `script.kello_snooze` or `script.kello_stop_radio` without
+arguments. These scripts refresh `sensor.kello_state` and raise HTTP errors.
 
 ## ioBroker
 
-Paste `integrations/iobroker.js` into a JavaScript adapter script. Set HOST,
-PORT, USER and PASSWORD at the top, then start it. Protect access to script
-source. No extra packages are required. Under `0_userdata.0.kello`, read
-state, ringing and nextAlarm (empty if absent). Write muted, volume or
-alarms.N.enabled for an existing slot 0–7. Write a stream URL to commands.play
-or true to commands.stopRadio, commands.snooze or commands.stop. Send writes
-with ack=false. Commands reset after use. Status refreshes every 30 seconds.
+Paste `integrations/iobroker.js` into a new script of the JavaScript adapter. Set `HOST`, `PORT`,
+`USER` and `PASSWORD` at the top and start it. No extra packages are required.
+
+Under `0_userdata.0.kello` you can read `state`, `ringing` and `nextAlarm` (empty if none). Write
+`muted`, `volume` or `alarms.N.enabled` for an existing slot 0–7. Write a stream address to
+`commands.play`, or `true` to `commands.stopRadio`, `commands.snooze` or `commands.stop`. Send
+writes with `ack=false`; commands reset after use. The status refreshes every 30 seconds.
 
 ## HTTP API
 
-Replace SERVER-IP below. For Basic authentication add `-u kello` to curl
-and enter your password when prompted. GET /health is public.
-GET /api/* requires `X-Kello: 1` or Authorization, even with cookies.
-On lock timeout status may return the last snapshot with `stale: true`.
-GET status returns JSON including state, muted, alarms and nextEpoch
-(Unix seconds or null). API numbers are decimal. POST requests need JSON,
-including an empty object for button actions.
+Replace `SERVER-IP` below. With a password, add `-u kello` to curl and enter it when prompted.
 
 ```sh
 base=http://SERVER-IP:8080/api
@@ -130,60 +136,103 @@ curl --json '{}' "$base/stop"
 
 Use `stop` for a ringing alarm and `stop-radio` for music.
 
-All paths below use /api/. POST with Content-Type application/json.
-Success returns `{"ok":true}` except add (assigned id) and search (array).
-Errors return an error string under `error` (400 invalid input, 401 credentials,
-403 access denied, 502 upstream failure). Times use a 24-hour clock.
+<details>
+<summary>API reference</summary>
 
-- GET status includes connected, state, currentId, nextId, nextEpoch,
-  nextAlarm (ISO 8601 with offset or null), muted, alarms, volume,
-  brightness, snooze, autoOff, locale, screen, alarmFlags, sleep, limit,
-  bedtime and stats. Alarms include the edit fields plus gradual,
-  targetHour, targetMinute, targetDays and targetStart (Unix seconds).
-  Stats give alarm, wake and off seconds since midnight and snoozes per
-  day, today first. Missing values are null.
-- POST add takes enabled (boolean), hour, minute, days (Sunday bit 0
-  through Saturday bit 6, zero for once), volume (0–100), name and uri
-  (HTTP or local:///1). Optional important is boolean. Optional target
-  takes an object with hour, minute and days (1–65535), or null to cancel.
-  edit adds id (0–7) and fingerprint and allows omitting name and uri together.
-  Omitted target and important are preserved. toggle takes id, enabled and fingerprint.
-  delete takes id and fingerprint. Read fingerprint from the alarm in status.
-  Missing or changed alarms return 409. Reload before retrying. Unreadable
-  slots have only id and unreadable=true. Status is cached for two seconds.
-  Both integrations control the current occupant of a slot.
-- settings takes key and integer value for volume, brightness (1–100),
-  autoOff or snooze (seconds). display24, alwaysOn, sound, doubleTap and
-  remoteOnly each take enabled. sleep takes duration (1–65535 seconds),
-  flags (1 breathing, 2 sound, add to combine), brightness and volume
-  (0–100), name and uri (both empty for silence). limit takes target
-  (0–255 snoozes/week) and days mask. bedtime takes hour, minute and
-  star (boolean). sync, disable-auto-off, stop-sleep, remove-limit and
-  remove-bedtime take empty objects.
-- GET stations lists name, url, region and custom (true for user entries).
-  station-add takes name, url and region. station-delete takes url.
-  search takes name and optional countrycode (two letters), returns up to
-  30 entries with a converted boolean.
+All paths are below `/api/`. `GET /health` is public. `GET /api/*` requires `X-Kello: 1` or
+`Authorization`, even with cookies. POST requests need `Content-Type: application/json`,
+including an empty object for button actions. API numbers are decimal and times use a 24-hour
+clock. Success returns `{"ok":true}`, except `add` (assigned id) and `search` (array). Errors
+return a string under `error` (400 invalid input, 401 credentials, 403 access denied, 502 upstream
+failure). A timeout on a required operation returns 502. The health check tests the web server
+only.
 
-## Configuration and tests
+- `GET status` includes connected, state, currentId, nextId, nextEpoch (Unix seconds or null),
+  nextAlarm (ISO 8601 with offset or null), muted, alarms, volume, brightness, snooze, autoOff,
+  locale, screen, alarmFlags, sleep, limit, bedtime and stats. Alarms include the edit fields plus
+  gradual, targetHour, targetMinute, targetDays and targetStart (Unix seconds). Stats give alarm,
+  wake and off seconds since midnight and snoozes per day, today first. Missing values are null.
+  Status is cached for two seconds; on lock timeout it may return the last snapshot with
+  `stale: true`.
+- `add` takes enabled (boolean), hour, minute, days (Sunday bit 0 through Saturday bit 6, zero for
+  once), volume (0–100), name and uri (HTTP or `local:///1`). Optional important is boolean.
+  Optional target takes an object with hour, minute and days (1–65535), or null to cancel.
+- `edit` adds id (0–7) and fingerprint and allows omitting name and uri together. Omitted target
+  and important are preserved. `toggle` takes id, enabled and fingerprint. `delete` takes id and
+  fingerprint.
+- Read the fingerprint from the alarm in status. Missing or changed alarms return 409; reload
+  before retrying. Unreadable slots have only id and `unreadable: true`. Both integrations control
+  whatever alarm currently occupies a slot.
+- `settings` takes key and integer value for volume, brightness (1–100), autoOff or snooze
+  (seconds; the app assumes 60–65535 for autoOff and 1–65535 for snooze).
+- `display24`, `alwaysOn`, `sound`, `doubleTap` and `remoteOnly` each take enabled. `sleep` takes
+  duration (1–65535 seconds), flags (1 breathing, 2 sound, add to combine), brightness and volume
+  (0–100), name and uri (both empty for silence). `limit` takes target (0–255 snoozes per week)
+  and days mask. `bedtime` takes hour, minute and star (boolean).
+- `sync`, `disable-auto-off`, `stop-sleep`, `remove-limit` and `remove-bedtime` take empty
+  objects.
+- `GET stations` lists name, url, region and custom (true for your own). `station-add` takes name,
+  url and region. `station-delete` takes url. `search` takes name and an optional countrycode (two
+  letters) and returns up to 30 entries with a converted boolean.
 
-Compose reads shell variables or your own `.env` file.
+</details>
 
-- `KELLO_HOST` (required clock IP), `KELLO_PORT=4444`
-- `APP_USER=kello`, `APP_PASSWORD` (required unless you explicitly set
-  `APP_NO_PASSWORD=yes`, which allows anyone with access to make changes)
-- `TZ=Europe/Zurich` (IANA zone), `STATION_LIBRARY=on` (off disables search)
-- `PORT=8080`, `DATA_DIR=/data`, `ALLOWED_HOSTS` (empty by default)
+## Settings and development
 
-The base image uses the mutable python:3.12-slim tag. No digest was verified offline.
+Set these in `.env` or as shell variables:
 
-IP addresses and localhost work automatically. For local DNS names set
-`ALLOWED_HOSTS` to a comma-separated list of extra names without schemes.
-The app assumes a range of 60–65535 seconds for auto-off and 1–65535 for snooze.
+| Setting | Default | Meaning |
+|---|---|---|
+| `KELLO_HOST` | required | the clock's address |
+| `KELLO_PORT` | `4444` | the clock's port |
+| `APP_USER` | `kello` | sign-in name |
+| `APP_PASSWORD` | required | sign-in password |
+| `APP_NO_PASSWORD` | `no` | `yes` removes sign-in: anyone with access can change alarms |
+| `TZ` | `Europe/Zurich` | your IANA time zone |
+| `AUTO_TIMEZONE` | `on` | `off` stops the automatic time zone updates |
+| `STATION_LIBRARY` | `on` | `off` disables the station search |
+| `PORT` | `8080` | web port |
+| `DATA_DIR` | `/data` | where your stations and sessions are stored |
+| `ALLOWED_HOSTS` | empty | local DNS names you use to open the app, comma-separated |
 
-Compose runs as UID 10001 with a read-only root filesystem. Existing
-data volumes must allow this UID to write /data. Python 3.12+ uses only
-the standard library and needs system time zone data and CA certificates. Export APP_PASSWORD first. Run locally with
-`KELLO_HOST=192.0.2.10 DATA_DIR=./data python3 -m kello.server` after
-substituting your clock's IP. Run `python3 -m unittest discover -s tests`
-for tests using only a fake clock on loopback.
+IP addresses and `localhost` work without `ALLOWED_HOSTS`.
+
+The container runs as user 10001 with a read-only root filesystem, so existing data volumes must
+let this user write to `/data`. To run without Docker you need Python 3.12 or newer, system time
+zone data and CA certificates. Export `APP_PASSWORD`, then:
+
+```sh
+KELLO_HOST=192.0.2.10 DATA_DIR=./data python3 -m kello.server
+```
+
+Run the tests, which use only a fake clock on your own computer, with
+`python3 -m unittest discover -s tests`.
+
+## Security
+
+**Use Kello Web on a trusted home network only.** Never expose the app or the clock to the
+internet, forward their ports, or put the clock on untrusted Wi-Fi.
+
+- **The clock has no password.** Any device on your network can control it directly on TCP 4444.
+  `APP_PASSWORD` protects only this web app.
+- **No HTTPS.** Others on your network could read your password and session cookie, so don't reuse
+  an important password. The browser also sends the cookie to other services on the same host.
+- **Choose a long password.** No minimum length is enforced. Five failed attempts from one address
+  block new sign-ins from it for 30 seconds. Devices behind a proxy may share an address.
+- **Firewalls:** the port is published on every network interface of the Docker computer, and
+  Docker-published ports usually bypass host firewalls such as ufw. To limit this, bind to its
+  network address in `compose.yaml`, for example `"192.168.1.10:8080:8080"`.
+- **Sessions** last 180 days, also across restarts. Use **Sign out** on shared devices. Changing
+  `APP_PASSWORD` or `APP_USER` signs everyone out. Up to 64 password-bound token hashes are stored
+  in `sessions.json`; if storage fails, new sessions last only until restart.
+- **Overload:** slow requests from two devices can use up all 16 request slots and block others.
+- **Station search** sends your search term and country code to radio-browser.info over HTTPS,
+  and only when you search. HTTPS stream addresses are converted to HTTP; check an address before
+  pressing **Play**, because the clock, not the app, connects to it.
+- **Password visibility:** Docker administrators can read `APP_PASSWORD`, and the ioBroker script
+  holds it in plain text.
+- **Base image:** it uses the moving `python:3.12-slim` tag, without a pinned digest.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

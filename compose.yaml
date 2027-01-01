@@ -1,0 +1,27 @@
+services:
+  kello:
+    build: .
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 40
+    environment:
+      KELLO_HOST: "${KELLO_HOST:?Set KELLO_HOST}"
+      KELLO_PORT: "${KELLO_PORT:-4444}"
+      PORT: "${PORT:-8080}"
+      DATA_DIR: "${DATA_DIR:-/data}"
+      APP_NO_PASSWORD: "${APP_NO_PASSWORD:-no}"
+      AUTO_TIMEZONE: "${AUTO_TIMEZONE:-on}"
+      TZ: "${TZ:-Europe/Zurich}"
+      APP_USER: "${APP_USER:-kello}"
+      APP_PASSWORD: "${APP_PASSWORD:-}"
+      ALLOWED_HOSTS: "${ALLOWED_HOSTS:-}"
+      STATION_LIBRARY: "${STATION_LIBRARY:-on}"
+    ports:
+      - "${PORT:-8080}:${PORT:-8080}"
+    restart: unless-stopped
+    volumes:
+      - data:${DATA_DIR:-/data}
+volumes:
+  data:

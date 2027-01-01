@@ -1,0 +1,190 @@
+# Replace SERVER-IP throughout. Merge existing top-level keys.
+rest:
+  - resource: http://SERVER-IP:8080/api/status
+    headers: {"X-Kello": "1"}
+    timeout: 20
+    authentication: basic
+    username: !secret kello_user
+    password: !secret kello_password
+    scan_interval: 30
+    sensor:
+      - name: Kello state
+        value_template: "{{ value_json.state }}"
+        json_attributes: [alarms, muted]
+      - name: Kello next alarm
+        device_class: timestamp
+        value_template: "{{ value_json.nextAlarm }}"
+    binary_sensor:
+      - name: Kello ringing
+        value_template: "{{ value_json.state == 'ringing' }}"
+
+template:
+  - switch:
+      - name: Kello mute
+        availability: "{{ state_attr('sensor.kello_state', 'muted') is boolean }}"
+        state: "{{ state_attr('sensor.kello_state', 'muted') }}"
+        turn_on:
+          - action: script.kello_mute
+            data: {muted: true}
+        turn_off:
+          - action: script.kello_mute
+            data: {muted: false}
+      # Copy this switch for other slots. Change name, both filters and both IDs.
+      - name: Kello alarm 0
+        availability: >
+          {{ (state_attr('sensor.kello_state', 'alarms') or [])
+             | selectattr('id','eq',0) | selectattr('enabled','defined') | list | count > 0 }}
+        state: >
+          {{ (state_attr('sensor.kello_state', 'alarms') or [])
+             | selectattr('id','eq',0) | map(attribute='enabled') | first | default(none) }}
+        turn_on:
+          - action: script.kello_toggle
+            data: {id: 0, enabled: true}
+        turn_off:
+          - action: script.kello_toggle
+            data: {id: 0, enabled: false}
+
+script:
+  kello_toggle:
+    mode: queued
+    sequence:
+      - action: rest_command.kello_status
+        response_variable: snapshot
+      - if: "{{ snapshot.status != 200 or snapshot.content.stale | default(false) }}"
+        then:
+          - stop: "Kello status unavailable or stale (HTTP {{ snapshot.status }})"
+            error: true
+      - variables:
+          fingerprint: >
+            {{ snapshot.content.alarms | selectattr('id','eq',id | int)
+               | map(attribute='fingerprint') | first | default('') }}
+      - if: "{{ fingerprint | length != 64 }}"
+        then:
+          - stop: "Kello alarm missing or unreadable"
+            error: true
+      - action: rest_command.kello_toggle
+        data:
+          id: "{{ id }}"
+          enabled: "{{ enabled }}"
+          fingerprint: "{{ fingerprint }}"
+        response_variable: result
+      - action: script.kello_refresh
+        data:
+          status: "{{ result.status }}"
+  kello_refresh:
+    mode: parallel
+    sequence:
+      - action: homeassistant.update_entity
+        target:
+          entity_id: sensor.kello_state
+      - if: "{{ status | int(0) != 200 }}"
+        then:
+          - stop: "Kello command failed (HTTP {{ status }})"
+            error: true
+  kello_mute:
+    mode: queued
+    sequence:
+      - action: rest_command.kello_mute
+        data:
+          muted: "{{ muted }}"
+        response_variable: result
+      - action: script.kello_refresh
+        data:
+          status: "{{ result.status }}"
+  kello_play:
+    mode: queued
+    sequence:
+      - action: rest_command.kello_play
+        data: {url: "{{ url }}"}
+        response_variable: result
+      - action: script.kello_refresh
+        data:
+          status: "{{ result.status }}"
+  kello_stop:
+    mode: queued
+    sequence:
+      - action: rest_command.kello_stop
+        response_variable: result
+      - action: script.kello_refresh
+        data:
+          status: "{{ result.status }}"
+  kello_snooze:
+    mode: queued
+    sequence:
+      - action: rest_command.kello_snooze
+        response_variable: result
+      - action: script.kello_refresh
+        data:
+          status: "{{ result.status }}"
+  kello_stop_radio:
+    mode: queued
+    sequence:
+      - action: rest_command.kello_stop_radio
+        response_variable: result
+      - action: script.kello_refresh
+        data:
+          status: "{{ result.status }}"
+
+rest_command:
+  kello_status:
+    url: http://SERVER-IP:8080/api/status
+    headers: {"X-Kello": "1"}
+    method: get
+    timeout: 20
+    authentication: basic
+    username: !secret kello_user
+    password: !secret kello_password
+  kello_toggle:
+    url: http://SERVER-IP:8080/api/toggle
+    method: post
+    content_type: application/json
+    payload: '{"id":{{ id | int }},"enabled":{{ enabled | to_json }},"fingerprint":"{{ fingerprint }}"}'
+    timeout: 20
+    authentication: basic
+    username: !secret kello_user
+    password: !secret kello_password
+  kello_mute:
+    url: http://SERVER-IP:8080/api/mute
+    method: post
+    content_type: application/json
+    payload: '{"muted":{{ muted | to_json }}}'
+    timeout: 20
+    authentication: basic
+    username: !secret kello_user
+    password: !secret kello_password
+  kello_play:
+    url: http://SERVER-IP:8080/api/play
+    method: post
+    timeout: 20
+    authentication: basic
+    username: !secret kello_user
+    password: !secret kello_password
+    content_type: application/json
+    payload: '{"url":{{ url | to_json }}}'
+  kello_stop:
+    url: http://SERVER-IP:8080/api/stop
+    method: post
+    timeout: 20
+    authentication: basic
+    username: !secret kello_user
+    password: !secret kello_password
+    content_type: application/json
+    payload: '{}'
+  kello_snooze:
+    url: http://SERVER-IP:8080/api/snooze
+    method: post
+    timeout: 20
+    authentication: basic
+    username: !secret kello_user
+    password: !secret kello_password
+    content_type: application/json
+    payload: '{}'
+  kello_stop_radio:
+    url: http://SERVER-IP:8080/api/stop-radio
+    method: post
+    timeout: 20
+    authentication: basic
+    username: !secret kello_user
+    password: !secret kello_password
+    content_type: application/json
+    payload: '{}'

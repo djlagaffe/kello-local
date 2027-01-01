@@ -1,0 +1,11 @@
+*
+!kello/
+!kello/*.py
+!static/
+!static/*
+!stations.json
+**/__pycache__
+
+tests/
+**/.env*
+.env*

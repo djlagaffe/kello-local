@@ -1,0 +1,162 @@
+[
+ {
+  "region": "Switzerland",
+  "name": "SRF 1",
+  "url": "http://stream.srg-ssr.ch/m/drs1/mp3_128"
+ },
+ {
+  "region": "Switzerland",
+  "name": "SRF 2 Kultur",
+  "url": "http://stream.srg-ssr.ch/m/drs2/mp3_128"
+ },
+ {
+  "region": "Switzerland",
+  "name": "SRF 3",
+  "url": "http://stream.srg-ssr.ch/m/drs3/mp3_128"
+ },
+ {
+  "region": "Switzerland",
+  "name": "SRF Virus",
+  "url": "http://stream.srg-ssr.ch/m/drsvirus/mp3_128"
+ },
+ {
+  "region": "Switzerland",
+  "name": "SRF Musikwelle",
+  "url": "http://stream.srg-ssr.ch/m/drsmw/mp3_128"
+ },
+ {
+  "region": "Switzerland",
+  "name": "Radio Swiss Pop",
+  "url": "http://stream.srg-ssr.ch/m/rsp/mp3_128"
+ },
+ {
+  "region": "Switzerland",
+  "name": "Radio Swiss Classic",
+  "url": "http://stream.srg-ssr.ch/m/rsc_de/mp3_128"
+ },
+ {
+  "region": "Switzerland",
+  "name": "Radio Swiss Jazz",
+  "url": "http://stream.srg-ssr.ch/m/rsj/mp3_128"
+ },
+ {
+  "region": "Switzerland",
+  "name": "RTS Couleur 3",
+  "url": "http://stream.srg-ssr.ch/m/couleur3/mp3_128"
+ },
+ {
+  "region": "Switzerland",
+  "name": "Energy Zürich",
+  "url": "http://broadcast.infomaniak.ch/energyzuerich-high.mp3"
+ },
+ {
+  "region": "Switzerland",
+  "name": "Energy Bern",
+  "url": "http://energybern.ice.infomaniak.ch/energybern-high.mp3"
+ },
+ {
+  "region": "Switzerland",
+  "name": "Energy Basel",
+  "url": "http://energybasel.ice.infomaniak.ch/energybasel-high.mp3"
+ },
+ {
+  "region": "Switzerland",
+  "name": "Radio 24",
+  "url": "http://stream.streambase.ch/radio24/mp3-192/direct/"
+ },
+ {
+  "region": "Switzerland",
+  "name": "Radio Pilatus",
+  "url": "http://stream.streambase.ch/radiopilatus/mp3-192/chmedia/"
+ },
+ {
+  "region": "Switzerland",
+  "name": "Radio Argovia",
+  "url": "http://stream.streambase.ch/argovia/mp3-192/direct/"
+ },
+ {
+  "region": "Switzerland",
+  "name": "Radio Bern1",
+  "url": "http://stream.streambase.ch/radiobern1/mp3-192/direct/"
+ },
+ {
+  "region": "Switzerland",
+  "name": "Radio Zürisee",
+  "url": "http://mp3.radio.ch/radiozuerisee256k"
+ },
+ {
+  "region": "UK",
+  "name": "BBC World Service",
+  "url": "http://stream.live.vc.bbcmedia.co.uk/bbc_world_service"
+ },
+ {
+  "region": "UK",
+  "name": "Capital London",
+  "url": "http://media-ice.musicradio.com/CapitalMP3"
+ },
+ {
+  "region": "UK",
+  "name": "Heart UK",
+  "url": "http://media-ice.musicradio.com/HeartUKMP3"
+ },
+ {
+  "region": "UK",
+  "name": "Heart 80s",
+  "url": "http://media-ice.musicradio.com/Heart80sMP3"
+ },
+ {
+  "region": "UK",
+  "name": "Heart 90s",
+  "url": "http://media-ice.musicradio.com/Heart90sMP3"
+ },
+ {
+  "region": "UK",
+  "name": "Smooth Chill",
+  "url": "http://media-ice.musicradio.com/ChillMP3"
+ },
+ {
+  "region": "UK",
+  "name": "Gold",
+  "url": "http://media-ice.musicradio.com/GoldMP3"
+ },
+ {
+  "region": "UK",
+  "name": "Classic FM",
+  "url": "http://media-ice.musicradio.com/ClassicFMMP3"
+ },
+ {
+  "region": "UK",
+  "name": "Radio X",
+  "url": "http://media-ice.musicradio.com/RadioXUKMP3"
+ },
+ {
+  "region": "UK",
+  "name": "LBC",
+  "url": "http://media-ice.musicradio.com/LBCUKMP3Low"
+ },
+ {
+  "region": "Recife (Brazil)",
+  "name": "Rádio Clube de Recife",
+  "url": "http://radio01.kingcast.com.br:7042/stream"
+ },
+ {
+  "region": "Recife (Brazil)",
+  "name": "Tribuna FM 107.9",
+  "url": "http://servidor25-4.brlogic.com:7010/live?source=5258"
+ },
+ {
+  "region": "Recife (Brazil)",
+  "name": "Recife FM",
+  "url": "http://zoeweb.net:8046/;"
+ },
+ {
+  "region": "Recife (Brazil)",
+  "name": "Rádio Recife Gospel",
+  "url": "http://sonicpanel.oficialserver.com/8252/stream"
+ },
+ {
+  "region": "Recife (Brazil)",
+  "name": "Rádio Som Brega",
+  "url": "http://stm5.painelcast.com:7588/stream"
+ }
+]

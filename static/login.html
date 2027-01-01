@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kello</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+<header><h1>Kello</h1><button id="language">Deutsch</button></header>
+<main class="signin">
+  <form method="post" action="/api/login" id="login">
+    <img src="/favicon.svg" alt="" width="64" height="64">
+    <h2></h2>
+    <label><span></span><input name="username" value="kello" autocomplete="username" autocapitalize="none" required></label>
+    <label><span></span><input type="password" name="password" autocomplete="current-password" required></label>
+    <p id="error" role="alert"></p>
+    <button class="primary" type="submit"></button>
+  </form>
+</main>
+</html>
